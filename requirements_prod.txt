@@ -1,0 +1,18 @@
+# Dépendances pour la production
+Django==4.2.7
+djangorestframework==3.14.0
+django-cors-headers==4.3.1
+python-decouple==3.8
+
+# Base de données MySQL
+mysqlclient==2.2.0
+
+# Ou PostgreSQL (décommentez si vous utilisez PostgreSQL)
+# psycopg2-binary==2.9.9
+
+# Serveur WSGI
+gunicorn==21.2.0
+
+# Fichiers statiques
+whitenoise==6.6.0
+

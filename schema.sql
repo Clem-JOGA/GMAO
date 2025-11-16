@@ -1,0 +1,148 @@
+-- Schéma de base de données GMAO
+-- Ce fichier décrit la structure des tables (générée par Django)
+
+-- ============================================
+-- TABLE: utilisateurs
+-- ============================================
+-- Modèle: Utilisateur (hérite de AbstractUser)
+-- Champs principaux:
+--   - id (PK, Auto)
+--   - username (unique)
+--   - email (unique)
+--   - password (hashé)
+--   - first_name, last_name
+--   - role (PROFESSEUR, ELEVE, MAGASINIER)
+--   - is_active, is_staff, is_superuser
+--   - date_joined, last_login
+
+-- ============================================
+-- TABLE: equipements
+-- ============================================
+-- Champs:
+--   - id (PK, Auto)
+--   - reference (unique, VARCHAR 100)
+--   - description (TEXT)
+--   - statut (EN_SERVICE, EN_MAINTENANCE, HORS_SERVICE)
+--   - criticite (1, 2, 3)
+--   - localisation_x, localisation_y (INT)
+--   - date_creation, date_modification (DateTime)
+
+-- ============================================
+-- TABLE: pieces
+-- ============================================
+-- Champs:
+--   - id (PK, Auto)
+--   - ref_fournisseur (unique, VARCHAR 100)
+--   - nom (VARCHAR 200)
+--   - quantite_stock (INT, default 0)
+--   - quantite_seuil_min (INT, default 0)
+--   - unite (VARCHAR 20, default 'unité')
+--   - date_creation, date_modification (DateTime)
+
+-- ============================================
+-- TABLE: travaux_pratiques
+-- ============================================
+-- Champs:
+--   - id (PK, Auto)
+--   - titre (VARCHAR 200)
+--   - description (TEXT)
+--   - consignes_json (JSON)
+--   - bareme_json (JSON)
+--   - date_creation, date_modification (DateTime)
+--   - date_limite (DateTime, nullable)
+
+-- ============================================
+-- TABLE: travaux_pratiques_affectations_eleves
+-- ============================================
+-- Table de liaison many-to-many
+-- Champs:
+--   - id (PK, Auto)
+--   - travailpratique_id (FK -> travaux_pratiques)
+--   - utilisateur_id (FK -> utilisateurs, role=ELEVE)
+
+-- ============================================
+-- TABLE: travaux_pratiques_affectations_machines
+-- ============================================
+-- Table de liaison many-to-many
+-- Champs:
+--   - id (PK, Auto)
+--   - travailpratique_id (FK -> travaux_pratiques)
+--   - equipement_id (FK -> equipements)
+
+-- ============================================
+-- TABLE: notations_tp
+-- ============================================
+-- Champs:
+--   - id (PK, Auto)
+--   - tp_id (FK -> travaux_pratiques)
+--   - eleve_id (FK -> utilisateurs)
+--   - notes_criteres (JSON)
+--   - score_final (Decimal 5,2)
+--   - feedback_general (TEXT)
+--   - date_notation, date_modification (DateTime)
+--   - note_par_id (FK -> utilisateurs, role=PROFESSEUR)
+--   - Unique constraint: (tp_id, eleve_id)
+
+-- ============================================
+-- TABLE: ordres_travail
+-- ============================================
+-- Champs:
+--   - id (PK, Auto)
+--   - equipement_id (FK -> equipements)
+--   - type (PREVENTIVE, CORRECTIVE, PREDICTIVE)
+--   - statut (PLANIFIE, EN_COURS, TERMINE, ANNULE)
+--   - description (TEXT)
+--   - date_creation (DateTime)
+--   - date_echeance, date_fin (DateTime, nullable)
+--   - cree_par_id (FK -> utilisateurs, nullable)
+
+-- ============================================
+-- TABLE: mouvements_stock
+-- ============================================
+-- Champs:
+--   - id (PK, Auto)
+--   - piece_id (FK -> pieces)
+--   - type (ENTREE, SORTIE)
+--   - quantite (INT)
+--   - motif (VARCHAR 200)
+--   - date (DateTime)
+--   - utilisateur_id (FK -> utilisateurs, nullable)
+
+-- ============================================
+-- TABLE: documents
+-- ============================================
+-- Champs:
+--   - id (PK, Auto)
+--   - nom (VARCHAR 200)
+--   - description (TEXT, nullable)
+--   - categorie (TECHNIQUE, SCHEMA, NOTICE, GAMME, AUTRE)
+--   - fichier (FileField)
+--   - date_upload (DateTime)
+--   - upload_par_id (FK -> utilisateurs, role=PROFESSEUR, nullable)
+--   - tp_id (FK -> travaux_pratiques, nullable)
+--   - equipement_id (FK -> equipements, nullable)
+
+-- ============================================
+-- TABLE: authtoken_token
+-- ============================================
+-- Table Django REST Framework pour l'authentification
+-- Champs:
+--   - key (PK, VARCHAR 40)
+--   - created (DateTime)
+--   - user_id (FK -> utilisateurs, unique)
+
+-- ============================================
+-- INDEXES RECOMMANDÉS
+-- ============================================
+-- Django crée automatiquement les indexes sur:
+--   - Clés primaires
+--   - Clés étrangères
+--   - Champs unique
+--   - Champs avec db_index=True
+
+-- Indexes supplémentaires recommandés:
+-- CREATE INDEX idx_equipements_statut ON equipements(statut);
+-- CREATE INDEX idx_pieces_alerte ON pieces(quantite_stock, quantite_seuil_min);
+-- CREATE INDEX idx_mouvements_date ON mouvements_stock(date);
+-- CREATE INDEX idx_ordres_statut ON ordres_travail(statut);
+

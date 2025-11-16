@@ -1,0 +1,29 @@
+# Configuration Apache pour Django (panel serveur)
+# Placez ce fichier dans le répertoire public_html ou www de votre hébergement
+
+# Redirection vers le dossier backend si nécessaire
+# RewriteEngine On
+# RewriteBase /
+# RewriteRule ^(.*)$ backend/$1 [L]
+
+# Configuration WSGI (si mod_wsgi est installé)
+# WSGIScriptAlias / /chemin/vers/backend/gmao/wsgi.py
+# WSGIPythonPath /chemin/vers/backend
+
+# Fichiers statiques
+Alias /static /chemin/vers/backend/staticfiles
+<Directory /chemin/vers/backend/staticfiles>
+    Require all granted
+</Directory>
+
+# Fichiers médias
+Alias /media /chemin/vers/backend/media
+<Directory /chemin/vers/backend/media>
+    Require all granted
+</Directory>
+
+# Protection des fichiers sensibles
+<FilesMatch "\.(py|pyc|pyo|db|sqlite3)$">
+    Require all denied
+</FilesMatch>
+
